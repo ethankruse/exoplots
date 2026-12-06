@@ -25,11 +25,6 @@ jobs:
       # check out the repository to make changes
       - name: Checkout the repo
         uses: actions/checkout@v7
-      # get a local python going
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python-version }}
       # get all the up-to-date packages needed
       - name: Install dependencies
         uses: conda-incubator/setup-miniconda@v4

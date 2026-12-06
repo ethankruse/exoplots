@@ -1070,9 +1070,9 @@ def load_data(updated_koi_params=True, only_candidates=True):
     dfk2.loc[dfk2['st_radlim'] != 0, 'st_rad'] = np.nan
     dfk2.loc[dfk2['st_tefflim'] != 0, 'st_teff'] = np.nan
     dfk2.loc[dfk2['pl_ratdorlim'] != 0, 'pl_ratdor'] = np.nan
-    dfk2.loc[dfcon['pl_trandeplim'] != 0, 'tran_depth_ppm'] = np.nan
-    dfk2.loc[dfcon['pl_trandurlim'] != 0, 'tran_dur_hr'] = np.nan
-    dfk2.loc[dfcon['pl_ratrorlim'] != 0, 'pl_ratror'] = np.nan
+    dfk2.loc[dfk2['pl_trandeplim'] != 0, 'tran_depth_ppm'] = np.nan
+    dfk2.loc[dfk2['pl_trandurlim'] != 0, 'tran_dur_hr'] = np.nan
+    dfk2.loc[dfk2['pl_ratrorlim'] != 0, 'pl_ratror'] = np.nan
 
     # make sure we have both values defined
     noearth = (~np.isfinite(dfk2['rade']) & np.isfinite(dfk2['radj']))
