@@ -1573,6 +1573,7 @@ def load_data(updated_koi_params=True, only_candidates=True):
     assert len(earlycps) == 0
 
     # these are now confirmed and need to be updated as such
+    # notify Karen Collins (kcollins@cfa.harvard.edu) who runs TFOP SG1
     tobeconf = ['TOI-5143.01', 'TOI-3791.01', 'TOI-4056.01',
                 'TOI-4672.01', 'TOI-5190.01', 'TOI-5288.01', 'TOI-5385.01',
                 'TOI-6135.01', 'TOI-3493.01', 'TOI-7398.01', 'TOI-2267.02',
@@ -1621,6 +1622,7 @@ def load_data(updated_koi_params=True, only_candidates=True):
                 'TOI-5120.01', 'TOI-5699.01', 'TOI-214.01', 'TOI-214.02',
                 'TOI-713.01', 'TOI-713.02', 'TOI-5217.01', 'TOI-6457.01',
                 'TOI-6649.01', 'TOI-6842.01', 'TOI-7025.01', 'TOI-4596.01',
+                'TOI-178.06', 'TOI-6726.02',
 
                 # KOIs
                 'TOI-4444.01', 'TOI-4484.01', 'TOI-4588.01', 'TOI-1241.01',
