@@ -1524,7 +1524,8 @@ def load_data(updated_koi_params=True, only_candidates=True):
                'TOI-5153.01', 'TOI-5812.01', 'TOI-1260.03', 'TOI-5678.01',
                'TOI-1605.01', 'TOI-1828.01', 'TOI-1885.01',
                'TOI-6697.01', 'TOI-6884.01', 'TOI-7475.01', 'TOI-3686.01',
-               'TOI-4129.01']
+               'TOI-4129.01', 'TOI-125.04', 'TOI-1699.01', 'TOI-2079.01',
+               'TOI-2665.01']
     earlycps = []
 
     stillbad = np.zeros(len(ignores), dtype=bool)
@@ -1558,7 +1559,7 @@ def load_data(updated_koi_params=True, only_candidates=True):
                 res2 = res2[0]
                 if len(res2) > 0:
                     # XXX: this one has a confirmed and candidate single transit
-                    if icon['name'] != 'TOI-6697.01':
+                    if icon['name'] not in ['TOI-125.04', 'TOI-6697.01']:
                         assert icon['name'] in ignores
         assert len(res) < 2
         if len(res) == 1:
@@ -1587,11 +1588,11 @@ def load_data(updated_koi_params=True, only_candidates=True):
                 'TOI-3877.01', 'TOI-3980.01', 'TOI-4214.01', 'TOI-4487.01',
                 'TOI-4734.01', 'TOI-4773.01', 'TOI-4794.01',
                 'TOI-4961.01', 'TOI-5181.01', 'TOI-5210.01', 'TOI-5261.01',
-                'TOI-5300.01', 'TOI-5322.01', 'TOI-5340.01', 'TOI-5350.01',
+                'TOI-5322.01', 'TOI-5340.01', 'TOI-5350.01',
                 'TOI-5386.01', 'TOI-5422.01', 'TOI-5489.01', 'TOI-5489.02',
                 'TOI-5592.01', 'TOI-5736.01',
                 'TOI-6303.01', 'TOI-6330.01', 'TOI-6420.01', 'TOI-7462.01',
-                'TOI-6716.01', 'TOI-7384.01', 'TOI-4495.02',
+                'TOI-6716.01', 'TOI-4495.02',
                 'TOI-375.01', 'TOI-2133.01', 'TOI-5938.01', 'TOI-7009.01',
                 'TOI-2094.01', 'TOI-5292.01',
                 'TOI-7711.01', 'TOI-7713.01',
@@ -1647,7 +1648,7 @@ def load_data(updated_koi_params=True, only_candidates=True):
     confmatch = ['BEBOP-4 AB b', 'TOI-6695 b', 'TOI-5893 b', 'TOI-7176 b',
                  'TOI-6692 b', 'TOI-1422 c', 'TIC 52059926 b']
     singconf = np.zeros(len(nopermatch), dtype=bool)
-    singcands = ['TOI-5523.01', 'TOI-1301.02', 'TOI-1772.02', 'TOI-125.04',
+    singcands = ['TOI-5523.01', 'TOI-1301.02', 'TOI-1772.02',
                  'TOI-941.02', 'TOI-1759.02', 'TOI-5696.03']
     singc = np.zeros(len(singcands), dtype=bool)
 

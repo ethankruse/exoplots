@@ -21,7 +21,8 @@ df.to_csv('data/confirmed-planets.csv', index=False)
 # full KOI table
 tt = datetime.now().strftime('%H:%M:%S')
 print(f'{tt} Downloading full KOI table from NExSci...')
-df = pd.read_csv(NEXSCI_API + '?table=cumulative&select=*')
+df = pd.read_csv(NEW_API + 'select+*+from+cumulative&format=csv',
+                 low_memory=False)
 df.to_csv('data/kepler-kois-full.csv', index=False)
 
 # grab all the K2 candidates (or at least the ones they have put into this
