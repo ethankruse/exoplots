@@ -28,3 +28,6 @@ attrs:
         title_standoff: 0
         border_line_color: !!null
         click_policy: "hide"
+        # bokeh 3.10 caps legends in side panels to the frame width and
+        # clips the overflow; undo that so wide legends show in full
+        stylesheets: [":host { max-width: none !important; clip-path: none !important; }"]
