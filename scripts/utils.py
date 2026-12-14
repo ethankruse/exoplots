@@ -699,11 +699,11 @@ def load_data(updated_koi_params=True, only_candidates=True):
     assert len(dfkoi[dfkoi['name'] == 'KOI-1101.02']) == 0
 
     # these were removed as FPs from the confirmed table, but not the KOI list
-    # XXX: notify archive
+    # XXX: notify archive of this problem
     newfps = ['Kepler-699 b', 'Kepler-840 b', 'Kepler-854 b', 'Kepler-486 b',
               'Kepler-492 b', 'Kepler-706 b', 'Kepler-470 b', 'Kepler-494 b',
               'Kepler-628 b', 'Kepler-807 b', 'KIC 5951458 b', 'Kepler-488 b',
-              'Kepler-1658 b']
+              'Kepler-1658 b', 'Kepler-1541 b']
     badrows = np.isin(dfkoi['kepler_name'], newfps)
     assert (dfkoi.loc[badrows, 'disposition'] == 'Confirmed').all()
     dfkoi.loc[badrows, 'disposition'] = 'False Positive'
