@@ -1501,7 +1501,7 @@ def load_data(updated_koi_params=True, only_candidates=True):
                'TOI-1408.02', 'TOI-2010.01', 'TOI-815.02',
                'TOI-406.02', 'TOI-2285.01', 'TOI-4465.01',
                'TOI-7456.01', 'TOI-7468.01', 'TOI-7473.01', 'TOI-2345.02',
-               'TOI-2449.01', 'TOI-6669.01', 'TOI-7470.01', 'TOI-7513.02',
+               'TOI-2449.01', 'TOI-6669.01', 'TOI-7513.02',
                'TOI-6697.02', 'TOI-791.02', 'TOI-7909.01',
                'TOI-1835.01', 'TOI-1835.02', 'TOI-6893.01']
     conname = ['HD 136352 d', 'Kepler-37 d', 'PH2 b', 'TOI-6041 b',
@@ -1511,7 +1511,7 @@ def load_data(updated_koi_params=True, only_candidates=True):
                'TOI-1408 c', 'TOI-2010 b', 'TOI-815 c',
                'TOI-406 c', 'TOI-2285 b', 'TOI-4465 b',
                'Kepler-953 b', 'K2-199 c', 'Wolf 503 b', 'TOI-2345 c',
-               'TOI-2449 b', 'NGTS-35 b', 'K2-32 b', 'HD 106315 c',
+               'TOI-2449 b', 'NGTS-35 b', 'HD 106315 c',
                'HD 114082 b', 'TOI-791 c', 'Kepler-419 c',
                'HD 110067 b', 'HD 110067 d', 'HD 715 b',]
     # we know what these are, and they have paper trails of submitted papers
