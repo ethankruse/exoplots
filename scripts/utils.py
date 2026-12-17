@@ -378,11 +378,28 @@ def load_data(updated_koi_params=True, only_candidates=True):
                       'massj_err1', 'massj_err2']] = np.nan
 
     massrat = (const.M_jup/const.M_earth).value
-    # because earth and jup masses don't always agree, make them
-    # uniform and treat Earth as truth
-    dfcon['massj'] = dfcon['masse'] / massrat
-    dfcon['massj_err1'] = dfcon['masse_err1'] / massrat
-    dfcon['massj_err2'] = dfcon['masse_err2'] / massrat
+
+    # check that the archive's earth and jup masses agree before we overwrite
+    # one of them. Small differences are just rounding, especially for small
+    # planets in Jupiter units.
+    # XXX: notify archive about these known ones
+    knownmass = ['1RXS J160929.1-210524 b', 'HR 8799 b', 'HR 8799 c',
+                 'HR 8799 d', 'OGLE-2012-BLG-0563L b', 'BD-210397 b']
+    massdiff = np.abs(dfcon['masse'] / (dfcon['massj'] * massrat) - 1)
+    offmass = dfcon.loc[(massdiff > 0.03) & (dfcon['massj'] >= 0.1), 'name']
+    newmass = offmass[~np.isin(offmass, knownmass)].tolist()
+    assert len(newmass) == 0, f'Earth/Jupiter masses disagree: {newmass}'
+
+    # because earth and jup masses don't always agree, make them uniform.
+    # Papers mostly report Jupiter masses above ~0.3 Jupiter masses and Earth
+    # masses below that, and the archive's converted value can be rounded, so
+    # treat Jupiter as truth for the big ones and Earth for the rest.
+    usejup = dfcon['massj'] >= 0.3
+    for end in ['', '_err1', '_err2']:
+        dfcon.loc[usejup, 'masse' + end] = (dfcon.loc[usejup, 'massj' + end] *
+                                            massrat)
+        dfcon.loc[~usejup, 'massj' + end] = (dfcon.loc[~usejup, 'masse' + end] /
+                                             massrat)
 
     # avoid a defrag warning without dealing with cleaning up the code
     dfcon = dfcon.copy()
@@ -412,6 +429,14 @@ def load_data(updated_koi_params=True, only_candidates=True):
     assert not (badre ^ badrj).any()
     dfcon.loc[badre, ['rade', 'radj', 'rade_err1', 'rade_err2',
                       'radj_err1', 'radj_err2']] = np.nan
+
+    # same check that the archive's earth and jup radii agree
+    # XXX: notify archive about these known ones
+    knownrad = ['HR 8799 b', 'HR 8799 c', 'HR 8799 d']
+    raddiff = np.abs(dfcon['rade'] / (dfcon['radj'] * radratio) - 1)
+    offrad = dfcon.loc[(raddiff > 0.03) & (dfcon['radj'] >= 0.1), 'name']
+    newrad = offrad[~np.isin(offrad, knownrad)].tolist()
+    assert len(newrad) == 0, f'Earth/Jupiter radii disagree: {newrad}'
 
     # because earth and jup radii use different sources, make them
     # uniform and treat Earth as truth
