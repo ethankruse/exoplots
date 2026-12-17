@@ -215,6 +215,44 @@ def get_tsm(df, scale: float = 0.19, **kwargs):
     return num / denom
 
 
+def unit_mismatch(earth, jup, ratio):
+    """
+    Find where the same quantity given in Earth and Jupiter units disagrees by
+    more than rounding can explain.
+
+    Parameters
+    ----------
+    earth : pd.Series
+        Values in Earth units.
+    jup : pd.Series
+        The same values in Jupiter units.
+    ratio : float
+        Number of Earth units in one Jupiter unit.
+
+    Returns
+    -------
+    np.ndarray
+        Boolean array, True where both values exist but don't agree.
+    """
+    import numpy as np
+
+    def halfdigit(val):
+        # half of the last significant digit, e.g. 0.05 for 2.3 and 500 for 3000
+        if not np.isfinite(val) or val == 0:
+            return 0.
+        sci = np.format_float_scientific(abs(val), trim='-')
+        digits, power = sci.split('e')
+        return 0.5 * 10.**(int(power) - len(digits.partition('.')[2]))
+
+    rounding = np.array([halfdigit(ie) + halfdigit(ij) * ratio
+                         for ie, ij in zip(earth, jup)])
+    e1 = np.abs(earth.values)
+    j1 = np.abs(jup.values) * ratio
+    # papers also use slightly different sizes of Earth and Jupiter (equatorial
+    # vs mean radius is 2%), so allow a bit more than just rounding
+    return np.abs(e1 - j1) > rounding + 0.025 * np.fmax(e1, j1)
+
+
 def load_data(updated_koi_params=True, only_candidates=True):
     """
     Load our data tables and perform some data cleansing/updating to make them
@@ -379,16 +417,16 @@ def load_data(updated_koi_params=True, only_candidates=True):
 
     massrat = (const.M_jup/const.M_earth).value
 
-    # check that the archive's earth and jup masses agree before we overwrite
-    # one of them. Small differences are just rounding, especially for small
-    # planets in Jupiter units.
-    # XXX: notify archive about these known ones
-    knownmass = ['1RXS J160929.1-210524 b', 'HR 8799 b', 'HR 8799 c',
-                 'HR 8799 d', 'OGLE-2012-BLG-0563L b', 'BD-210397 b']
-    massdiff = np.abs(dfcon['masse'] / (dfcon['massj'] * massrat) - 1)
-    offmass = dfcon.loc[(massdiff > 0.03) & (dfcon['massj'] >= 0.1), 'name']
-    newmass = offmass[~np.isin(offmass, knownmass)].tolist()
-    assert len(newmass) == 0, f'Earth/Jupiter masses disagree: {newmass}'
+    # check that the archive's earth and jup masses and errors agree before we
+    # overwrite one of them
+    # XXX: notify archive about these known ones where only the errors disagree
+    knownmass = ['HD 34445 d', 'HD 219666 b', 'Kepler-39 b', 'Kepler-88 d',
+                 'Kepler-1656 b', 'K2-146 b', 'K2-146 c']
+    for end in ['', '_err1', '_err2']:
+        bad = unit_mismatch(dfcon['masse' + end], dfcon['massj' + end], massrat)
+        known = knownmass if end else []
+        newbad = np.setdiff1d(dfcon.loc[bad, 'name'], known).tolist()
+        assert len(newbad) == 0, f'Earth/Jupiter mass{end} disagree: {newbad}'
 
     # because earth and jup masses don't always agree, make them uniform.
     # Papers mostly report Jupiter masses above ~0.3 Jupiter masses and Earth
@@ -430,13 +468,14 @@ def load_data(updated_koi_params=True, only_candidates=True):
     dfcon.loc[badre, ['rade', 'radj', 'rade_err1', 'rade_err2',
                       'radj_err1', 'radj_err2']] = np.nan
 
-    # same check that the archive's earth and jup radii agree
-    # XXX: notify archive about these known ones
-    knownrad = ['HR 8799 b', 'HR 8799 c', 'HR 8799 d']
-    raddiff = np.abs(dfcon['rade'] / (dfcon['radj'] * radratio) - 1)
-    offrad = dfcon.loc[(raddiff > 0.03) & (dfcon['radj'] >= 0.1), 'name']
-    newrad = offrad[~np.isin(offrad, knownrad)].tolist()
-    assert len(newrad) == 0, f'Earth/Jupiter radii disagree: {newrad}'
+    # same check that the archive's earth and jup radii and errors agree
+    # XXX: notify archive about this known one where only the errors disagree
+    knownrad = ['WASP-21 b']
+    for end in ['', '_err1', '_err2']:
+        bad = unit_mismatch(dfcon['rade' + end], dfcon['radj' + end], radratio)
+        known = knownrad if end else []
+        newbad = np.setdiff1d(dfcon.loc[bad, 'name'], known).tolist()
+        assert len(newbad) == 0, f'Earth/Jupiter radius{end} disagree: {newbad}'
 
     # because earth and jup radii use different sources, make them
     # uniform and treat Earth as truth
@@ -943,6 +982,15 @@ def load_data(updated_koi_params=True, only_candidates=True):
     # candidates where the planet is bigger than the star shouldn't exist
     badfit = dfkoi['koi_ror'] > 1
     assert not (badfit & koicon).any()
+    # known candidates that are bigger than their star because of bad fits with
+    # huge impact parameters. Probably not real planets
+    knownbig = ['KOI-423.02', 'KOI-1250.02', 'KOI-5385.01', 'KOI-5610.01',
+                'KOI-5681.01', 'KOI-5873.01', 'KOI-6141.01', 'KOI-6142.02',
+                'KOI-7199.01', 'KOI-7231.02']
+    toobig = koican & (badfit | (dfkoi['rade'] > dfkoi['st_rad'] * sunearth))
+    newbad = np.setdiff1d(dfkoi.loc[toobig, 'name'], knownbig).tolist()
+    assert len(newbad) == 0, f'KOI candidates bigger than their star: {newbad}'
+
     # make sure things that have radii also have depths and vice versa
     cons = ((~np.isfinite(dfkoi['tran_depth_ppm'])) &
             np.isfinite(dfkoi['rade'])).sum()
@@ -1108,6 +1156,20 @@ def load_data(updated_koi_params=True, only_candidates=True):
     assert noearth.sum() == 0
     nojup = (np.isfinite(dfk2['rade']) & (~np.isfinite(dfk2['radj'])))
     assert nojup.sum() == 0
+    # same for the errors, and make sure they didn't all go missing (e.g. if the
+    # archive renames a column)
+    for end in ['_err1', '_err2']:
+        assert (np.isfinite(dfk2['rade' + end]) ==
+                np.isfinite(dfk2['radj' + end])).all()
+        assert np.isfinite(dfk2['rade' + end]).any()
+
+    # check that the earth and jup radii and errors agree before we overwrite
+    # them. Only candidates matter since confirmed planets use the other table
+    chk = dfk2[dfk2['disposition'].str.title() == 'Candidate']
+    for end in ['', '_err1', '_err2']:
+        bad = unit_mismatch(chk['rade' + end], chk['radj' + end], radratio)
+        newbad = np.unique(chk.loc[bad, 'name']).tolist()
+        assert len(newbad) == 0, f'Earth/Jupiter K2 radius{end} disagree: {newbad}'
 
     # because earth and jup radii don't always agree, make them
     # uniform and treat Earth as truth
@@ -1249,6 +1311,8 @@ def load_data(updated_koi_params=True, only_candidates=True):
 
     assert reknown.all()
 
+    # all transit flags are 0 or 1 (a missing one would turn into True)
+    assert ((dfk2['tran_flag'] == 0) | (dfk2['tran_flag'] == 1)).all()
     dfk2['flag_tran'] = dfk2['tran_flag'].values.astype(bool)
 
     # convert their depth in % to depth in ppm
