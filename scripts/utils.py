@@ -444,7 +444,7 @@ def load_data(updated_koi_params=True, only_candidates=True):
     # these were labeled in the old table as being in the Kepler field
     # but didn't have default host names indicating such
     others = ['PH1', 'PH2', 'TrES-2', 'HAT-P-7', 'HAT-P-11',
-              '2MASS J19383260+4603591']
+              '2MASS J19383260+4603591', 'TOI-4588']
     for ind, icon in dfcon.iterrows():
         iskep = (icon['hostname'][:3] in ['KOI', 'Kep', 'KIC'] or
                  icon['hostname'] in others)
@@ -459,7 +459,9 @@ def load_data(updated_koi_params=True, only_candidates=True):
               'HD 72490', 'HD 80653', 'HD 89345', 'HIP 116454',
               'HIP 41378', 'Qatar-2', 'Ross 128', 'TRAPPIST-1',
               'V1298 Tau', 'WASP-151', 'WASP-157', 'WASP-28', 'WASP-47',
-              'WASP-75', 'WASP-85 A', 'Wolf 503']
+              'WASP-75', 'WASP-85 A', 'Wolf 503', 'HAT-P-54', 'HD 73344',
+              'HD 137496', 'HD 224018', 'TOI-5165', 'WASP-55', 'WASP-107',
+              'WASP-118']
     for ind, icon in dfcon.iterrows():
         isk2 = (icon['hostname'][:2] == 'K2' or
                 icon['hostname'][:4] == 'EPIC' or
@@ -841,8 +843,10 @@ def load_data(updated_koi_params=True, only_candidates=True):
             # at least update the distance with DR3/TIC values
             if len(fdp) != 1 or len(fds) != 1:
                 comp.at[res, 'distance_pc'] = icon['distance_pc']
-            if not only_candidates:
+            elif not only_candidates:
                 # only care about updating the confirmed table
+                fdp = fdp[0]
+                fds = fds[0]
                 comp.at[res, 'st_mass'] = koistars.loc[fds, 'iso_mass']
                 comp.at[res, 'st_rad'] = koistars.loc[fds, 'iso_rad']
                 comp.at[res, 'st_teff'] = koistars.loc[fds, 'iso_teff']
@@ -1041,10 +1045,10 @@ def load_data(updated_koi_params=True, only_candidates=True):
 
     print('Handling K2OIs.')
     # put these into our keywords
-    renames = {'pl_rade': 'rade', 'pl_rade_err1': 'rade_err1',
-               'pl_rade_err2': 'rade_err2', 'pl_orbsmax': 'semi_au',
+    renames = {'pl_rade': 'rade', 'pl_radeerr1': 'rade_err1',
+               'pl_radeerr2': 'rade_err2', 'pl_orbsmax': 'semi_au',
                'pl_insol': 'insol', 'pl_orbper': 'period', 'pl_radj': 'radj',
-               'pl_radj_err1': 'radj_err1', 'pl_radj_err2': 'radj_err2',
+               'pl_radjerr1': 'radj_err1', 'pl_radjerr2': 'radj_err2',
                'sy_kmag': 'Kmag', 'pl_name': 'name', 'pl_orbeccen': 'eccen',
                'pl_trandep': 'tran_depth_ppm', 'pl_trandur': 'tran_dur_hr',
                'sy_jmag': 'Jmag', 'disc_year': 'year_discovered',
@@ -1470,12 +1474,13 @@ def load_data(updated_koi_params=True, only_candidates=True):
     # these are brown dwarfs or otherwise not real planets (TOI-4571 is a demoted KOI)
     bds = ['TOI-239.01', 'TOI-1779.01', 'TOI-148.01', 'TOI-503.01',
            'TOI-569.01', 'TOI-629.01', 'TOI-1406.01', 'TOI-1417.01',
-           'TOI-2119.01', 'TOI-1278.01', 'TOI-2543.01', 'TOI-5081.01',
+           'TOI-2119.01', 'TOI-2543.01', 'TOI-5081.01',
            'TOI-5090.01', 'TOI-4571.01', 'TOI-6970.01', 'TOI-4454.01',
            'TOI-2336.01', 'TOI-2844.01', 'TOI-3577.01', 'TOI-3755.01',
-           'TOI-4737.01', 'TOI-5882.01', 'TOI-6508.01', 'TOI-2155.01',
+           'TOI-4737.01', 'TOI-6508.01', 'TOI-2155.01',
            'TOI-4480.01', 'TOI-7019.01', 'TOI-7250.01', 'TOI-5401.01',
-           'TOI-7154.01', 'TOI-7858.01', 'TOI-7903.01']
+           'TOI-7154.01', 'TOI-7858.01', 'TOI-7903.01', 'TOI-263.01',
+           'TOI-2330.01']
     for ibd in bds:
         bd = np.where(dftoi['name'] == ibd)[0][0]
         assert dftoi.loc[bd, 'disposition'] == 'Confirmed'
@@ -1502,8 +1507,9 @@ def load_data(updated_koi_params=True, only_candidates=True):
                'TOI-406.02', 'TOI-2285.01', 'TOI-4465.01',
                'TOI-7456.01', 'TOI-7468.01', 'TOI-7473.01', 'TOI-2345.02',
                'TOI-2449.01', 'TOI-6669.01', 'TOI-7513.02',
-               'TOI-6697.02', 'TOI-791.02', 'TOI-7909.01',
-               'TOI-1835.01', 'TOI-1835.02', 'TOI-6893.01']
+               'TOI-6697.01', 'TOI-791.02', 'TOI-7909.01',
+               'TOI-1835.01', 'TOI-1835.02', 'TOI-6893.01',
+               'TOI-1260.03', 'TOI-5153.01', 'TOI-5678.01', 'TOI-6884.01']
     conname = ['HD 136352 d', 'Kepler-37 d', 'PH2 b', 'TOI-6041 b',
                'HD 152843 c', 'TOI-216.02', 'TOI-561 e',
                'Kepler-134 b', 'NGTS-30 b', 'K2-79 b', 'Kepler-1515 b',
@@ -1512,18 +1518,18 @@ def load_data(updated_koi_params=True, only_candidates=True):
                'TOI-406 c', 'TOI-2285 b', 'TOI-4465 b',
                'Kepler-953 b', 'K2-199 c', 'Wolf 503 b', 'TOI-2345 c',
                'TOI-2449 b', 'NGTS-35 b', 'HD 106315 c',
-               'HD 114082 b', 'TOI-791 c', 'Kepler-419 c',
-               'HD 110067 b', 'HD 110067 d', 'HD 715 b',]
+               'HD 114082 b', 'TOI-791 c', 'Kepler-419 b',
+               'HD 110067 b', 'HD 110067 d', 'HD 715 b',
+               'TOI-1260 d', 'TOI-5153 b', 'TOI-5678 b', 'TOI-6884 b']
     # we know what these are, and they have paper trails of submitted papers
     # though some were submitted way back in 2014 and still in limbo
     # some are newly submitted and waiting to be accepted but are
     # prematurely marked confirmed on ExoFOP
     waiting = ['TOI-126.01', 'TOI-143.01', 'TOI-295.01', 'TOI-626.01',
                'TOI-657.01', 'TOI-840.01', 'TOI-857.01', 'TOI-1071.01',
-               'TOI-2330.01', 'TOI-263.01', 'TOI-3422.01', 'TOI-3666.01',
-               'TOI-5153.01', 'TOI-5812.01', 'TOI-1260.03', 'TOI-5678.01',
+               'TOI-3422.01', 'TOI-3666.01', 'TOI-5812.01',
                'TOI-1605.01', 'TOI-1828.01', 'TOI-1885.01',
-               'TOI-6697.01', 'TOI-6884.01', 'TOI-7475.01', 'TOI-3686.01',
+               'TOI-6697.02', 'TOI-7475.01', 'TOI-3686.01',
                'TOI-4129.01', 'TOI-125.04', 'TOI-1699.01', 'TOI-2079.01',
                'TOI-2665.01']
     earlycps = []
@@ -1559,7 +1565,7 @@ def load_data(updated_koi_params=True, only_candidates=True):
                 res2 = res2[0]
                 if len(res2) > 0:
                     # XXX: this one has a confirmed and candidate single transit
-                    if icon['name'] not in ['TOI-125.04', 'TOI-6697.01']:
+                    if icon['name'] not in ['TOI-125.04', 'TOI-6697.02']:
                         assert icon['name'] in ignores
         assert len(res) < 2
         if len(res) == 1:
@@ -1642,11 +1648,16 @@ def load_data(updated_koi_params=True, only_candidates=True):
                 'TOI-7495.01', 'TOI-7500.01']
     tobeadded = []
     tbc = np.zeros(len(tobeconf), dtype=bool)
-    # single transits that should be set as confirmed
+    # single transits that should be set as confirmed, followed by ones where
+    # ExoFOP lists a multiple of the confirmed period
     nopermatch = ['TOI-2065.01', 'TOI-6695.01', 'TOI-5893.01', 'TOI-7176.01',
-                  'TOI-6692.01', 'TOI-1422.02', 'TOI-2530.01']
+                  'TOI-6692.01', 'TOI-1422.02', 'TOI-2530.01',
+                  'TOI-2295.01', 'TOI-2535.01', 'TOI-4630.01', 'TOI-6478.01',
+                  'TOI-6981.01']
     confmatch = ['BEBOP-4 AB b', 'TOI-6695 b', 'TOI-5893 b', 'TOI-7176 b',
-                 'TOI-6692 b', 'TOI-1422 c', 'TIC 52059926 b']
+                 'TOI-6692 b', 'TOI-1422 c', 'TIC 52059926 b',
+                 'TOI-2295 b', 'TOI-2535 b', 'K2-406 b', 'TOI-6478 b',
+                 'TOI-6981 b']
     singconf = np.zeros(len(nopermatch), dtype=bool)
     singcands = ['TOI-5523.01', 'TOI-1301.02', 'TOI-1772.02',
                  'TOI-941.02', 'TOI-1759.02', 'TOI-5696.03']
@@ -1673,28 +1684,28 @@ def load_data(updated_koi_params=True, only_candidates=True):
             dftoi.at[index, 'year_discovered'] = myr
         else:
             assert len(res) == 0
+            # these are confirmed planets, but ExoFOP has no period or the
+            # wrong one
+            if ican['name'] in nopermatch:
+                res = np.where(comp['name'] ==
+                               confmatch[nopermatch.index(ican['name'])])[0]
+                assert len(res) == 1
+                dftoi.at[index, 'disposition'] = 'Confirmed'
+                singconf[nopermatch.index(ican['name'])] = True
+                # update and sync the discovery year in both tables
+                res = res[0]
+                myr = min(comp.at[res, 'year_discovered'],
+                          ican['year_discovered'])
+                comp.at[res, 'year_discovered'] = myr
+                dftoi.at[index, 'year_discovered'] = myr
             # try looking for just same location on the sky
-            if ~np.isfinite(ican['period']):
+            elif ~np.isfinite(ican['period']):
                 res = np.where((np.abs(comp['ra'] - ican['ra']) < 1. / 60) &
                                (np.abs(comp['dec'] - ican['dec']) < 1. / 60))[0]
                 if len(res) > 0:
                     # keep it as a single transit candidate
-                    if ican['name'] in singcands:
-                        singc[singcands.index(ican['name'])] = True
-                        continue
-                    assert ican['name'] in nopermatch
-                    res = np.where(comp['name'] ==
-                                   confmatch[nopermatch.index(ican['name'])])[0]
-                    assert len(res) == 1
-                    # these are single transits of confirmed planets
-                    dftoi.at[index, 'disposition'] = 'Confirmed'
-                    singconf[nopermatch.index(ican['name'])] = True
-                    # update and sync the discovery year in both tables
-                    res = res[0]
-                    myr = min(comp.at[res, 'year_discovered'],
-                              ican['year_discovered'])
-                    comp.at[res, 'year_discovered'] = myr
-                    dftoi.at[index, 'year_discovered'] = myr
+                    assert ican['name'] in singcands
+                    singc[singcands.index(ican['name'])] = True
 
     assert tbc.all()
     assert singconf.all()

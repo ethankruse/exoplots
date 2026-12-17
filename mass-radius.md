@@ -1,4 +1,4 @@
-## Confirmed Planet Period–Mass Distribution
+## Confirmed Planet Mass–Radius Distribution
 
 {% include mass_radius_embed.html %}
 
