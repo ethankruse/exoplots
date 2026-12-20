@@ -2,6 +2,13 @@
 *full.txt
 icons/orig
 
+# the plots are made by update.sh and published by the GitHub Action,
+# not committed
+_includes/*.html
+# the site Jekyll builds
+_site/
+.jekyll-cache/
+
 .DS_Store
 
 # Byte-compiled / optimized / DLL files

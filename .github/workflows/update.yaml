@@ -1,5 +1,8 @@
 # this file controls the GitHub action that automatically downloads the latest
-# data tables every night and regenerates the plots
+# data tables every night, regenerates the plots, and publishes the site.
+# The plots are not committed: they are built here and deployed straight to
+# GitHub Pages (Settings -> Pages -> Source must be "GitHub Actions").
+# Only the data tables are committed back.
 name: Download updates and regenerate plots
 
 on:
@@ -11,11 +14,27 @@ on:
   schedule:
     # run this job every day at 1:00 am UTC
     - cron:  '0 1 * * *'
+  # lets you start a run by hand from the Actions tab
+  workflow_dispatch:
+
+# commit the data tables back, and deploy to GitHub Pages
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# one run at a time, so two runs never deploy or push over each other
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     if: "!contains(github.event.head_commit.message, 'skip')"
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     strategy:
       # it should only run once, and python 3.14 is as good as any
       matrix:
@@ -42,7 +61,20 @@ jobs:
         shell: bash -l {0}
         run: |
           ./update.sh
-      # push the changes back to the GitHub repository
+      # build the site with the same Jekyll setup GitHub Pages uses
+      - name: Set up Pages
+        uses: actions/configure-pages@v6
+      - name: Build the site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+      # push the updated data tables back to the GitHub repository
       # from https://github.com/marketplace/actions/git-auto-commit
       - name: Commit back the changes
         uses: stefanzweifel/git-auto-commit-action@v7
