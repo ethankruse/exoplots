@@ -2041,6 +2041,25 @@ def load_data(updated_koi_params=True, only_candidates=True):
 
     comp.loc[getmass, 'massj_est'] = comp.loc[getmass, 'masse_est'] / massrat
 
+    # The columns we calculate ourselves (with powers and logs) come out
+    # slightly differently in the last digits on different computers (a Mac
+    # vs. GitHub's Linux runners, or even between runners), which rewrites
+    # thousands of rows of the CSV with no real change. Those differences
+    # are at most ~1 part in 1e14, and none of the inputs to these columns
+    # have more than 12 significant digits, so round to 12 significant digits.
+    calccols = ['rade_est', 'radj_est', 'masse_est', 'massj_est', 'semi_au',
+                'insol', 'st_log_lum']
+    for icol in calccols:
+        vals = comp[icol].to_numpy(dtype=float)
+        good = np.isfinite(vals)
+        rounded = vals.copy()
+        rounded[good] = [float(f'{xx:.12g}') for xx in vals[good]]
+        # rounding to 12 digits can't change a value by more than 5 parts in
+        # 1e12; make sure we've only cut noise
+        assert (np.abs(rounded - vals)[good] <=
+                1e-11 * np.abs(vals[good])).all()
+        comp[icol] = rounded
+
     # save our final version of the data frame to use in making all the plots
     comp.to_csv('data/exoplots_data.csv', index=False)
 
