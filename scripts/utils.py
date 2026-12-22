@@ -1616,7 +1616,7 @@ def load_data(updated_koi_params=True, only_candidates=True):
     # prematurely marked confirmed on ExoFOP
     waiting = ['TOI-126.01', 'TOI-143.01', 'TOI-295.01', 'TOI-626.01',
                'TOI-657.01', 'TOI-840.01', 'TOI-857.01', 'TOI-1071.01',
-               'TOI-3422.01', 'TOI-3666.01', 'TOI-5812.01',
+               'TOI-3422.01', 'TOI-3666.01', 'TOI-5812.01', 'TOI-6105.01',
                'TOI-1605.01', 'TOI-1828.01', 'TOI-1885.01',
                'TOI-6697.02', 'TOI-7475.01', 'TOI-3686.01',
                'TOI-4129.01', 'TOI-125.04', 'TOI-2665.01']
