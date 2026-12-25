@@ -1717,7 +1717,7 @@ def load_data(updated_koi_params=True, only_candidates=True):
                 'TOI-5120.01', 'TOI-5699.01', 'TOI-214.01', 'TOI-214.02',
                 'TOI-713.01', 'TOI-713.02', 'TOI-5217.01', 'TOI-6457.01',
                 'TOI-6649.01', 'TOI-6842.01', 'TOI-7025.01', 'TOI-4596.01',
-                'TOI-178.06', 'TOI-6726.02', 'TOI-2079.02',
+                'TOI-178.06', 'TOI-6726.02', 'TOI-2079.02', 'TOI-7954.01',
 
                 # KOIs
                 'TOI-4444.01', 'TOI-4484.01', 'TOI-4588.01', 'TOI-1241.01',
